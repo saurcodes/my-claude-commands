@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YouTube Ringtone Converter</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            max-width: 600px;
+            width: 100%;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+        }
+
+        .header p {
+            color: #666;
+            font-size: 1.1em;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+        }
+
+        input[type="url"] {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e1e5e9;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        input[type="url"]:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s;
+            width: 100%;
+            margin-bottom: 10px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .result {
+            margin-top: 20px;
+            padding: 20px;
+            border-radius: 10px;
+            display: none;
+        }
+
+        .result.success {
+            background: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+        }
+
+        .result.error {
+            background: #f8d7da;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+        }
+
+        .result.warning {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            color: #856404;
+        }
+
+        .video-info {
+            display: none;
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+
+        .video-info img {
+            width: 100%;
+            max-width: 300px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+        }
+
+        .video-info h3 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .video-info p {
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .compliance-info {
+            background: #e3f2fd;
+            border: 1px solid #bbdefb;
+            color: #1565c0;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        .compliance-info h4 {
+            margin-bottom: 10px;
+        }
+
+        .compliance-info ul {
+            margin-left: 20px;
+        }
+
+        .compliance-info li {
+            margin-bottom: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎵 YouTube Ringtone Converter</h1>
+            <p>Convert YouTube videos to 30-second MP3 ringtones</p>
+        </div>
+
+        <div class="compliance-info">
+            <h4>⚖️ Compliance Guidelines</h4>
+            <ul>
+                <li>Only convert videos you have permission to use</li>
+                <li>Avoid copyrighted music from major labels</li>
+                <li>Max video duration: 10 minutes</li>
+                <li>For personal use only</li>
+            </ul>
+        </div>
+
+        <form id="converterForm">
+            <div class="form-group">
+                <label for="youtubeUrl">YouTube URL:</label>
+                <input
+                    type="url"
+                    id="youtubeUrl"
+                    placeholder="https://www.youtube.com/watch?v=..."
+                    required
+                >
+            </div>
+
+            <button type="button" id="validateBtn" class="btn">🔍 Check Compliance</button>
+            <button type="submit" id="convertBtn" class="btn" disabled>🎵 Convert to Ringtone</button>
+        </form>
+
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p>Processing your request...</p>
+        </div>
+
+        <div class="video-info" id="videoInfo">
+            <img id="thumbnail" src="" alt="Video thumbnail">
+            <h3 id="videoTitle"></h3>
+            <p><strong>Duration:</strong> <span id="videoDuration"></span></p>
+            <p><strong>Uploader:</strong> <span id="videoUploader"></span></p>
+        </div>
+
+        <div class="result" id="result"></div>
+    </div>
+
+    <script>
+        const form = document.getElementById('converterForm');
+        const validateBtn = document.getElementById('validateBtn');
+        const convertBtn = document.getElementById('convertBtn');
+        const loading = document.getElementById('loading');
+        const result = document.getElementById('result');
+        const videoInfo = document.getElementById('videoInfo');
+        const urlInput = document.getElementById('youtubeUrl');
+
+        let isValidated = false;
+
+        validateBtn.addEventListener('click', async () => {
+            const url = urlInput.value.trim();
+            if (!url) {
+                showResult('Please enter a YouTube URL', 'error');
+                return;
+            }
+
+            showLoading(true);
+            hideResult();
+            hideVideoInfo();
+
+            try {
+                const response = await fetch('/api/validate-url', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ url })
+                });
+
+                const data = await response.json();
+
+                if (data.error) {
+                    showResult(data.error, 'error');
+                    isValidated = false;
+                    convertBtn.disabled = true;
+                } else if (!data.compliant) {
+                    showResult(`❌ Compliance Check Failed: ${data.reason}`, 'warning');
+                    isValidated = false;
+                    convertBtn.disabled = true;
+                } else {
+                    showResult('✅ Video passed compliance check!', 'success');
+                    showVideoInfo(data.videoInfo);
+                    isValidated = true;
+                    convertBtn.disabled = false;
+                }
+            } catch (error) {
+                showResult('Error validating URL: ' + error.message, 'error');
+                isValidated = false;
+                convertBtn.disabled = true;
+            }
+
+            showLoading(false);
+        });
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            if (!isValidated) {
+                showResult('Please validate the URL first', 'warning');
+                return;
+            }
+
+            const url = urlInput.value.trim();
+            showLoading(true);
+            hideResult();
+
+            try {
+                const response = await fetch('/api/convert', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ url })
+                });
+
+                const data = await response.json();
+
+                if (data.error) {
+                    showResult(data.error + (data.reason ? ': ' + data.reason : ''), 'error');
+                } else {
+                    showResult(`✅ Conversion successful! <a href="${data.downloadUrl}" download="${data.filename}" style="color: #155724; text-decoration: underline;">Download your ringtone</a>`, 'success');
+                }
+            } catch (error) {
+                showResult('Conversion failed: ' + error.message, 'error');
+            }
+
+            showLoading(false);
+        });
+
+        function showLoading(show) {
+            loading.style.display = show ? 'block' : 'none';
+            validateBtn.disabled = show;
+            convertBtn.disabled = show || !isValidated;
+        }
+
+        function showResult(message, type) {
+            result.innerHTML = message;
+            result.className = `result ${type}`;
+            result.style.display = 'block';
+        }
+
+        function hideResult() {
+            result.style.display = 'none';
+        }
+
+        function showVideoInfo(info) {
+            document.getElementById('thumbnail').src = info.thumbnail;
+            document.getElementById('videoTitle').textContent = info.title;
+            document.getElementById('videoDuration').textContent = formatDuration(info.duration);
+            document.getElementById('videoUploader').textContent = info.uploader;
+            videoInfo.style.display = 'block';
+        }
+
+        function hideVideoInfo() {
+            videoInfo.style.display = 'none';
+        }
+
+        function formatDuration(seconds) {
+            const mins = Math.floor(seconds / 60);
+            const secs = seconds % 60;
+            return `${mins}:${secs.toString().padStart(2, '0')}`;
+        }
+
+        urlInput.addEventListener('input', () => {
+            isValidated = false;
+            convertBtn.disabled = true;
+            hideResult();
+            hideVideoInfo();
+        });
+    </script>
+</body>
+</html>

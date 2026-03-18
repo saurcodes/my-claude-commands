@@ -1,0 +1,12 @@
+name = "youtube-ringtone-converter"
+compatibility_date = "2024-09-23"
+
+[env.production.pages]
+# Cloudflare Pages configuration
+# The frontend will be deployed as static files
+
+[[env.production.pages.bindings]]
+# Environment variables for API endpoint
+name = "API_BASE_URL"
+type = "plain_text"
+value = "https://your-railway-app.railway.app"
